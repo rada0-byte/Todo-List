@@ -3,7 +3,7 @@ import createWorkspace from "./workspace.js";
 import createTask from "./Task.js";
 import "./styles.css";
 
-const workspace = createWorkspace();
+let workspace = createWorkspace();
 let currentProject = workspace.getProjects()[0];
 // workspace.getProjects();
 // workspace.addProject("University");
@@ -74,6 +74,47 @@ function renderTasks(project) {
       taskElement.classList.toggle("completed", task.completed);
     });
     taskElement.appendChild(taskCheckbox);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.classList.add("delete-task-btn");
+    deleteButton.addEventListener("click", () => {
+      project.deleteTask(task);
+      renderTasks(project);
+    });
+    taskElement.appendChild(deleteButton);
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "Edit";
+    editButton.classList.add("edit-task-btn");
+    editButton.addEventListener("click", () => {
+      const newTitle = prompt("Enter new task title:", task.title);
+      const newDescription = prompt(
+        "Enter new task description:",
+        task.description,
+      );
+      const newDueDate = prompt("Enter new due date:", task.dueDate);
+      const newPriority = prompt(
+        "Enter new priority (low, medium, high):",
+        task.priority,
+      );
+      const priority = newPriority?.trim().toLowerCase();
+      if (
+        newTitle?.trim() &&
+        newDescription?.trim() &&
+        newDueDate?.trim() &&
+        ["low", "medium", "high"].includes(priority)
+      ) {
+        task.updateTask({
+          title: newTitle.trim(),
+          description: newDescription.trim(),
+          dueDate: newDueDate.trim(),
+          priority,
+        });
+        renderTasks(project);
+      }
+    });
+    taskElement.appendChild(editButton);
   });
 }
 
@@ -129,24 +170,79 @@ taskForm.addEventListener("submit", (event) => {
   }
 });
 
-const inbox = workspace.getProjects()[0];
+// Load workspace from localStorage on page load
 
-inbox.addTask(
-  createTask("Study JavaScript", "Revise objects", "2026-12-05", "high"),
-);
+const loadedWorkspace = loadWorkspace();
 
-renderTasks(inbox);
+if (loadedWorkspace) {
+  workspace = loadedWorkspace;
+}
 
-workspace.addProject("University");
-workspace.addProject("Personal");
-
-const university = workspace
-  .getProjects()
-  .find((project) => project.name === "University");
-
-university.addTask(
-  createTask("Study JavaScript", "Revise objects", "2026-12-05", "high"),
-);
+currentProject = workspace.getProjects()[0];
 
 renderProjects();
 renderTasks(currentProject);
+
+function saveWorkspace() {
+  const projects = workspace.getProjects();
+
+  const workspaceData = projects.map((project) => {
+    return {
+      id: project.id,
+      name: project.name,
+      tasks: project.getTasks().map((task) => {
+        return {
+          id: task.id,
+          title: task.title,
+          description: task.description,
+          dueDate: task.dueDate,
+          priority: task.priority,
+          completed: task.completed,
+        };
+      }),
+    };
+  });
+
+  localStorage.setItem(
+    "workspace",
+    JSON.stringify({
+      projects: workspaceData,
+    }),
+  );
+}
+
+function loadWorkspace() {
+  const savedWorkspace = localStorage.getItem("workspace");
+
+  if (!savedWorkspace) return null;
+
+  const parsedWorkspace = JSON.parse(savedWorkspace);
+  const loadedWorkspace = createWorkspace();
+
+  // Remove the automatically created Inbox.
+  // We'll restore all projects from saved data instead.
+  loadedWorkspace.projects = [];
+
+  parsedWorkspace.projects.forEach((projectData) => {
+    const project = createProject(projectData.name);
+    project.id = projectData.id;
+
+    projectData.tasks.forEach((taskData) => {
+      const task = createTask(
+        taskData.title,
+        taskData.description,
+        taskData.dueDate,
+        taskData.priority,
+      );
+
+      task.id = taskData.id;
+      task.completed = taskData.completed;
+
+      project.addTask(task);
+    });
+
+    loadedWorkspace.projects.push(project);
+  });
+
+  return loadedWorkspace;
+}
