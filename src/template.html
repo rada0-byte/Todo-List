@@ -3,7 +3,37 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>My Todo List</title>
   </head>
-  <body></body>
+  <body>
+    <div class="app">
+      <header class="header">
+        <h1>TaskFlow</h1>
+      </header>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <h2>My Projects</h2>
+
+          <nav id="project-list">
+            <!-- Projects will be rendered here -->
+          </nav>
+
+          <button id="add-project-btn">+ Add Project</button>
+        </aside>
+
+        <main class="main-content">
+          <div class="content-header">
+            <h2 id="project-title">Inbox</h2>
+
+            <button id="add-task-btn">+ Add Task</button>
+          </div>
+
+          <div id="task-list">
+            <!-- Tasks will be rendered here -->
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
 </html>
