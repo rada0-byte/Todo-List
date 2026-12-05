@@ -10,9 +10,11 @@ function createWorkspace() {
       this.projects.push(newProject);
     },
     deleteProject(projectId) {
-      this.projects = this.projects.filter((current) => {
-        return current.id === defaultProject.id || current.id !== projectId;
-      });
+      if (this.projects.length <= 1) return;
+
+      this.projects = this.projects.filter(
+        (project) => project.id !== projectId,
+      );
     },
     getProject(projectId) {
       return this.projects.find((item) => item.id === projectId);
