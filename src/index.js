@@ -52,9 +52,28 @@ function renderTasks(project) {
   project.getTasks().forEach((task) => {
     const taskElement = document.createElement("div");
     taskElement.classList.add("task-item");
-    taskElement.textContent = `${task.title} - ${task.description} - ${task.dueDate} - ${task.priority}`;
+    taskElement.classList.toggle("completed", task.completed);
+    const taskTitle = document.createElement("h3");
+    taskTitle.textContent = task.title;
+    taskElement.appendChild(taskTitle);
 
+    const taskDescription = document.createElement("p");
+    taskDescription.textContent = task.description;
+    taskElement.appendChild(taskDescription);
+
+    const taskDetails = document.createElement("p");
+    taskDetails.textContent = `${task.dueDate} - ${task.priority}`;
+    taskElement.appendChild(taskDetails);
     taskList.appendChild(taskElement);
+
+    const taskCheckbox = document.createElement("input");
+    taskCheckbox.type = "checkbox";
+    taskCheckbox.checked = task.completed;
+    taskCheckbox.addEventListener("change", () => {
+      task.completed = taskCheckbox.checked;
+      taskElement.classList.toggle("completed", task.completed);
+    });
+    taskElement.appendChild(taskCheckbox);
   });
 }
 
@@ -70,29 +89,43 @@ addProjectButton.addEventListener("click", () => {
 //  This ensures that the project name is valid and not just empty spaces.
 
 const addTaskButton = document.querySelector("#add-task-btn");
-addTaskButton.addEventListener("click", () => {
-  const taskTitle = prompt("Enter task title:");
-  const taskDescription = prompt("Enter task description:");
-  const taskDueDate = prompt("Enter task due date:");
-  const taskPriority = prompt("Enter task priority:");
+const taskModal = document.querySelector("#task-modal");
+const closeTaskModalButton = document.querySelector("#close-task-modal");
+const taskForm = document.querySelector("#task-form");
 
-  const priority = taskPriority?.trim().toLowerCase();
+closeTaskModalButton.addEventListener("click", () => {
+  taskModal.style.display = "none";
+});
+
+addTaskButton.addEventListener("click", () => {
+  taskModal.style.display = "flex";
+});
+
+taskForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const taskTitle = document.querySelector("#task-title").value;
+  const taskDescription = document.querySelector("#task-description").value;
+  const taskDueDate = document.querySelector("#task-due-date").value;
+  const taskPriority = document.querySelector("#task-priority").value;
 
   if (
     taskTitle?.trim() &&
     taskDescription?.trim() &&
     taskDueDate?.trim() &&
-    ["low", "medium", "high"].includes(priority)
+    ["low", "medium", "high"].includes(taskPriority)
   ) {
     const task = createTask(
       taskTitle.trim(),
       taskDescription.trim(),
       taskDueDate.trim(),
-      priority,
+      taskPriority,
     );
 
     currentProject.addTask(task);
     renderTasks(currentProject);
+    taskModal.style.display = "none";
+    taskForm.reset();
   }
 });
 
