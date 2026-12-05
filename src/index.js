@@ -35,15 +35,36 @@ function renderProjects() {
     const projectElement = document.createElement("div");
 
     projectElement.classList.add("project-item");
+    projectElement.classList.toggle("active", project.id === currentProject.id);
     projectElement.textContent = project.name;
     projectElement.addEventListener("click", () => {
       currentProject = project;
       document.querySelector("#project-title").textContent = project.name;
-
+      renderProjects();
       renderTasks(currentProject);
     });
 
     projectList.appendChild(projectElement);
+
+    const deleteProjectButton = document.createElement("button");
+    deleteProjectButton.textContent = "×";
+    deleteProjectButton.addEventListener("click", (e) => {
+      e.stopPropagation();
+
+      workspace.deleteProject(project.id);
+      saveWorkspace();
+
+      if (currentProject.id === project.id) {
+        currentProject = workspace.getProjects()[0];
+      }
+
+      document.querySelector("#project-title").textContent =
+        currentProject.name;
+
+      renderProjects();
+      renderTasks(currentProject);
+    });
+    projectElement.appendChild(deleteProjectButton);
   });
 }
 function renderTasks(project) {
@@ -61,10 +82,18 @@ function renderTasks(project) {
     taskDescription.textContent = task.description;
     taskElement.appendChild(taskDescription);
 
-    const taskDetails = document.createElement("p");
-    taskDetails.textContent = `${task.dueDate} - ${task.priority}`;
+    const taskDetails = document.createElement("div");
+    taskDetails.classList.add("task-details");
+
+    const dueDate = document.createElement("span");
+    dueDate.textContent = task.dueDate;
+
+    const priorityBadge = document.createElement("span");
+    priorityBadge.textContent = task.priority;
+    priorityBadge.classList.add("priority-badge", `priority-${task.priority}`);
+
+    taskDetails.append(dueDate, priorityBadge);
     taskElement.appendChild(taskDetails);
-    taskList.appendChild(taskElement);
 
     const taskCheckbox = document.createElement("input");
     taskCheckbox.type = "checkbox";
@@ -72,6 +101,7 @@ function renderTasks(project) {
     taskCheckbox.addEventListener("change", () => {
       task.completed = taskCheckbox.checked;
       taskElement.classList.toggle("completed", task.completed);
+      saveWorkspace();
     });
     taskElement.appendChild(taskCheckbox);
 
@@ -80,6 +110,7 @@ function renderTasks(project) {
     deleteButton.classList.add("delete-task-btn");
     deleteButton.addEventListener("click", () => {
       project.deleteTask(task);
+      saveWorkspace();
       renderTasks(project);
     });
     taskElement.appendChild(deleteButton);
@@ -112,9 +143,11 @@ function renderTasks(project) {
           priority,
         });
         renderTasks(project);
+        saveWorkspace();
       }
     });
     taskElement.appendChild(editButton);
+    taskList.appendChild(taskElement);
   });
 }
 
@@ -123,6 +156,7 @@ addProjectButton.addEventListener("click", () => {
   const projectName = prompt("Enter project name:");
   if (projectName?.trim()) {
     workspace.addProject(projectName.trim());
+    saveWorkspace();
     renderProjects();
   }
 });
@@ -164,6 +198,7 @@ taskForm.addEventListener("submit", (event) => {
     );
 
     currentProject.addTask(task);
+    saveWorkspace();
     renderTasks(currentProject);
     taskModal.style.display = "none";
     taskForm.reset();
