@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Todo List</title>
+  <script defer src="main.js"></script></head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <h1>TaskFlow</h1>
+      </header>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <h2>My Projects</h2>
+
+          <nav id="project-list">
+            <!-- Projects will be rendered here -->
+          </nav>
+
+          <button id="add-project-btn">+ Add Project</button>
+        </aside>
+
+        <main class="main-content">
+          <div class="content-header">
+            <h2 id="project-title">Inbox</h2>
+
+            <button id="add-task-btn">+ Add Task</button>
+          </div>
+
+          <div id="task-list">
+            <!-- Tasks will be rendered here -->
+          </div>
+        </main>
+      </div>
+      <div class="modal" id="task-modal">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2>Add a new task</h2>
+            <button type="button" id="close-task-modal">&times;</button>
+          </div>
+
+          <form id="task-form">
+            <div class="form-group">
+              <label for="task-title">Title</label>
+              <input
+                type="text"
+                id="task-title"
+                name="title"
+                placeholder="e.g. Study JavaScript"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="task-description">Description</label>
+              <textarea
+                id="task-description"
+                name="description"
+                placeholder="What needs to be done?"
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="task-due-date">Due date</label>
+              <input type="date" id="task-due-date" name="dueDate" required />
+            </div>
+
+            <div class="form-group">
+              <label for="task-priority">Priority</label>
+              <select id="task-priority" name="priority" required>
+                <option value="">Select priority</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+
+            <button type="submit" class="submit-task-btn">Add Task</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
