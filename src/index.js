@@ -73,6 +73,15 @@ if (loadedWorkspace) {
   workspace = loadedWorkspace;
 }
 
+// example task for the inbox project
+const inbox = workspace.getProjects()[0];
+
+inbox.addTask(
+  createTask("Study JavaScript", "Example Task", "2026-12-05", "high"),
+);
+
+renderTasks(inbox);
+
 currentProject = workspace.getProjects()[0];
 
 renderProjects(workspace, currentProject, selectProject);
